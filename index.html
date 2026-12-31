@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mesa de Servicio TI — Banco Digital Andino S.A. | Presentación 3D</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpolygon points='32,10 52,22 52,42 32,54 12,42 12,22' fill='none' stroke='%2338bdf8' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Contenedor WebGL -->
+  <div id="scene-container" aria-label="Escena 3D interactiva de la Mesa de Servicio de TI"></div>
+
+  <!-- Tooltip flotante para elementos 3D interactivos -->
+  <div id="hover-tooltip" class="hover-tooltip" role="status" aria-live="polite" hidden>
+    <div class="tooltip-title" id="tooltip-title"></div>
+    <div class="tooltip-value" id="tooltip-value"></div>
+    <div class="tooltip-hint" id="tooltip-hint"></div>
+  </div>
+
+  <!-- Barra superior discreta -->
+  <header class="top-bar" id="top-bar">
+    <div class="brand-badge">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" stroke-width="1.8" />
+          <polygon points="12,7 16.5,9.5 16.5,14.5 12,17 7.5,14.5 7.5,9.5" fill="currentColor" opacity="0.28" />
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">Banco Digital Andino S.A.</span>
+        <span class="brand-sub">Mesa de Servicio de TI · Gestión Estratégica ITIL 4</span>
+      </div>
+    </div>
+
+    <div class="top-actions" id="top-actions">
+      <button type="button" class="action-btn action-btn--tour" id="btn-auto-tour" title="Iniciar o pausar recorrido automático (Barra espaciadora)">
+        <svg id="tour-icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="6,4 20,12 6,20" />
+        </svg>
+        <svg id="tour-icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+          <rect x="5" y="4" width="5" height="16" rx="1" />
+          <rect x="14" y="4" width="5" height="16" rx="1" />
+        </svg>
+        <span id="tour-btn-label">Recorrido</span>
+        <kbd>Espacio</kbd>
+      </button>
+
+      <button type="button" class="action-btn" id="btn-reset-camera" title="Recentrar cámara en la estación actual">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Centrar</span>
+      </button>
+
+      <button type="button" class="action-btn" id="btn-toggle-card" title="Mostrar u ocultar panel informativo">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <line x1="15" y1="4" x2="15" y2="20" />
+        </svg>
+        <span>Panel</span>
+      </button>
+
+      <button type="button" class="action-btn action-btn--accent" id="btn-recording-mode" title="Ocultar barra de botones para grabar video (Tecla H)">
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span>Modo Grabación</span>
+        <kbd>H</kbd>
+      </button>
+    </div>
+  </header>
+
+  <!-- Tarjeta lateral translúcida explicativa -->
+  <aside class="info-card" id="info-card" aria-live="polite">
+    <div class="card-header">
+      <div class="card-meta">
+        <span class="station-pill" id="card-station-pill">ESTACIÓN 01 / 07</span>
+        <span class="sim-badge" id="card-sim-badge" hidden>Escenario Simulado</span>
+      </div>
+      <h1 class="card-title" id="card-title">Contexto del Banco y Mesa de Servicio</h1>
+      <p class="card-subtitle" id="card-subtitle">Arquitectura operativa 24/7 para banca 100% digital</p>
+    </div>
+
+    <div class="card-body">
+      <p class="card-description" id="card-description"></p>
+
+      <!-- Controles dinámicos por estación (KBA Modal, KPI Selector, AS-IS/Meta Toggle, Mejoras) -->
+      <div class="station-controls" id="station-controls"></div>
+
+      <!-- Puntos clave -->
+      <ul class="card-highlights" id="card-highlights"></ul>
+    </div>
+
+    <!-- Barra de progreso sutil del Recorrido Automático -->
+    <div class="tour-progress-bar" id="tour-progress-bar" hidden>
+      <div class="tour-progress-fill" id="tour-progress-fill"></div>
+    </div>
+
+    <div class="card-footer">
+      <span class="orbit-hint">Arrastra para rotar · Rueda para zoom</span>
+      <span class="stage-progress-text" id="stage-progress-text">1 / 7</span>
+    </div>
+  </aside>
+
+  <!-- Micro-leyenda de semáforo operativo (oculta en Modo Grabación) -->
+  <div class="status-legend" id="status-legend" aria-label="Leyenda de semáforo operativo">
+    <span class="legend-item"><span class="legend-dot legend-dot--red" aria-hidden="true"></span>Incidente</span>
+    <span class="legend-item"><span class="legend-dot legend-dot--cyan" aria-hidden="true"></span>Flujo / KDB</span>
+    <span class="legend-item"><span class="legend-dot legend-dot--green" aria-hidden="true"></span>En SLA</span>
+  </div>
+
+  <!-- Barra inferior discreta de navegación 1–7 -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación entre estaciones de la presentación">
+    <button type="button" class="nav-arrow" id="btn-prev" aria-label="Estación anterior (Flecha izquierda)" title="Anterior (←)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6" />
+      </svg>
+    </button>
+
+    <div class="nav-steps" id="nav-steps" role="tablist"></div>
+
+    <button type="button" class="nav-arrow" id="btn-next" aria-label="Siguiente estación (Flecha derecha)" title="Siguiente (→)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6" />
+      </svg>
+    </button>
+
+    <div class="nav-divider" aria-hidden="true"></div>
+
+    <div class="nav-shortcuts" aria-hidden="true">
+      <kbd>←</kbd><kbd>→</kbd>
+      <span>Navegar</span>
+    </div>
+  </nav>
+
+  <!-- Notificación sutil al activar Modo Grabación -->
+  <div class="recording-toast" id="recording-toast" role="status" aria-live="polite">
+    <span class="rec-dot"></span>
+    <span>Modo Grabación activo · Pulsa <kbd>H</kbd> para restaurar los controles</span>
+  </div>
+
+  <!-- Modal Artículo de Solución Conocida (Estación 3: IAM/MFA) -->
+  <div class="modal-backdrop" id="kba-modal" role="dialog" aria-modal="true" aria-labelledby="kba-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="modal-badges">
+            <span class="kba-id">KBA-IAM-042</span>
+            <span class="kba-tag">Solución Conocida · Validado ITIL 4</span>
+            <span class="kba-tag kba-tag--green">FCR 91%</span>
+          </div>
+          <h2 id="kba-modal-title">Desbloqueo y Resincronización de Acceso IAM / Token MFA</h2>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-kba" aria-label="Cerrar artículo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-content">
+        <div class="kba-meta-grid">
+          <div class="kba-meta-item">
+            <span class="kba-label">Servicio Afectado</span>
+            <span class="kba-value">Identidad Corporativa (Entra ID / SSO Bancario)</span>
+          </div>
+          <div class="kba-meta-item">
+            <span class="kba-label">Nivel de Resolución</span>
+            <span class="kba-value">Mesa de Servicio N1 (Sin escalamiento)</span>
+          </div>
+          <div class="kba-meta-item">
+            <span class="kba-label">MTTR Promedio</span>
+            <span class="kba-value kba-value--accent">8 min (antes: 48 min)</span>
+          </div>
+          <div class="kba-meta-item">
+            <span class="kba-label">Última Revisión</span>
+            <span class="kba-value">Ciclo KCS Vigente · Seguridad TI</span>
+          </div>
+        </div>
+
+        <section class="kba-section">
+          <h3>1. Síntoma Reportado</h3>
+          <p>
+            El colaborador reporta bloqueo preventivo de cuenta corporativa o error repetitivo
+            <code>AADSTS50074 / MFA_TOKEN_MISMATCH</code> al autenticarse en el Core Bancario,
+            VPN o CRM tras cambiar de teléfono móvil o exceder 5 intentos fallidos de código TOTP.
+          </p>
+        </section>
+
+        <section class="kba-section">
+          <h3>2. Causa Raíz Conocida</h3>
+          <p>
+            Desincronización del reloj TOTP del dispositivo móvil, migración sin respaldo de la aplicación
+            Authenticator o activación automática de política <em>Smart Lockout</em> ante reintentos en caché.
+          </p>
+        </section>
+
+        <section class="kba-section">
+          <h3>3. Procedimiento de Resolución N1</h3>
+          <ol class="kba-steps">
+            <li>
+              <strong>Verificación de Identidad (Zero Trust):</strong> Validar identidad mediante doble factor alternativo
+              (cédula corporativa + confirmación de jefe inmediato o código temporal por canal seguro).
+            </li>
+            <li>
+              <strong>Auditoría Rápida de Riesgo:</strong> Revisar en consola IAM ausencia de alertas de
+              <em>viaje imposible</em> o IP anómala en las últimas 2 horas.
+            </li>
+            <li>
+              <strong>Reemisión Controlada de MFA:</strong> Revocar sesiones activas, limpiar método MFA anterior
+              y generar <em>Temporary Access Pass (TAP)</em> de 30 minutos para nuevo enrolamiento biométrico.
+            </li>
+            <li>
+              <strong>Validación y Cierre KCS:</strong> Confirmar acceso exitoso a correo y Core Bancario,
+              vincular el ticket al artículo <code>KBA-IAM-042</code> y cerrar como Resuelto en Primer Contacto.
+            </li>
+          </ol>
+        </section>
+
+        <section class="kba-section kba-alert">
+          <h3>4. Criterio de Escalamiento a Seguridad N2 (SOC)</h3>
+          <p>
+            Si los logs registran autenticaciones desde ubicaciones no autorizadas o múltiples fallos
+            simultáneos fuera de horario laboral, <strong>no desbloquear</strong> y escalar inmediatamente
+            como Incidente de Seguridad Prioridad 1 al CSIRT/SOC.
+          </p>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <span class="modal-footnote">Banco Digital Andino S.A. · Repositorio KCS de Mesa de Servicio</span>
+        <button type="button" class="action-btn action-btn--accent" id="btn-close-kba-footer">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

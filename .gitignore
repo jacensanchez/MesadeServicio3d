@@ -1,0 +1,7 @@
+# Videos generados localmente
+*.mp4
+*.webm
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
